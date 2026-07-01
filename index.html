@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreshMilkNYC - Local Milk Delivery</title>
+    <meta name="description" content="Fresh milk delivery in NYC. Organic, whole, and lactose-free options with same-day delivery.">
+    <meta name="keywords" content="milk delivery NYC, fresh dairy, organic milk, local farm milk">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://js.stripe.com/v3/"></script> <!-- For payment integration -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "FreshMilkNYC",
+        "url": "https://freshmilknyc.com",
+        "description": "Local milk delivery service in NYC"
+    }
+    </script> <!-- SEO structured data -->
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">FreshMilkNYC</div>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="#" id="cart-link">Cart (<span id="cart-count">0</span>)</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <h1>Fresh Milk Delivered to Your Door in NYC</h1>
+        <p>Organic, pasteurized, and locally sourced from NYC farms. Same-day delivery available. Sign up for 10% off your first order!</p>
+        <button onclick="scrollToProducts()">Shop Now</button>
+        <form id="newsletter" class="newsletter">
+            <input type="email" placeholder="Enter email for deals" required>
+            <button type="submit">Subscribe</button>
+        </form>
+    </section>
+
+    <section id="products">
+        <h2>Our Milk Selection</h2>
+        <p>All products are FDA-approved, pasteurized, and sourced sustainably. Free delivery over $50 in NYC.</p>
+        <div class="product-grid">
+            <div class="product" data-id="1">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZiIvPjx0ZXh0IHg9IjUwIiB5PSIxMDAiIGZpbGw9IiMwMDAiPk1pbGsgQ2FydG9uPC90ZXh0Pjwvc3ZnPg==" alt="Whole Milk carton">
+                <h3>Whole Milk</h3>
+                <p>$4.99/gallon - Rich and creamy, 8g protein per serving. Fresh from local NYC farms. Eco-friendly packaging.</p>
+                <div class="rating">★★★★★ (500 reviews)</div>
+                <button class="add-to-cart">Add to Cart</button>
+            </div>
+            <div class="product" data-id="2">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZiIvPjx0ZXh0IHg9IjUwIiB5PSIxMDAiIGZpbGw9IiMwMDAiPk9yZ2FuaWMgTWlsazwvdGV4dD48L3N2Zz4=" alt="Organic Skim Milk carton">
+                <h3>Organic Skim Milk</h3>
+                <p>$5.49/gallon - Low-fat, 8g protein, no hormones. Certified organic. Includes nutritional facts.</p>
+                <div class="rating">★★★★☆ (320 reviews)</div>
+                <button class="add-to-cart">Add to Cart</button>
+            </div>
+            <div class="product" data-id="3">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZiIvPjx0ZXh0IHg9IjUwIiB5PSIxMDAiIGZpbGw9IiMwMDAiPkxhY3Rvc2UgRnJlZTwvdGV4dD48L3N2Zz4=" alt="Lactose-Free Milk carton">
+                <h3>Lactose-Free Milk</h3>
+                <p>$5.99/gallon - Same great taste, lactose-free. 8g protein, fortified with calcium. Allergy-friendly.</p>
+                <div class="rating">★★★★★ (450 reviews)</div>
+                <button class="add-to-cart">Add to Cart</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Your Cart</h2>
+            <div id="cart-items"></div>
+            <p>Total: $<span id="cart-total">0.00</span></p>
+            <p>Free delivery in NYC over $50. Earn 5 loyalty points per gallon!</p>
+            <button id="checkout-btn">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <section id="checkout" class="hidden">
+        <h2>Checkout</h2>
+        <form id="checkout-form">
+            <label>Full Name:</label>
+            <input type="text" id="name" required>
+            <label>Delivery Address (NYC only):</label>
+            <input type="text" id="address" required>
+            <label>Zip Code (e.g., 10001):</label>
+            <input type="text" id="zip" pattern="100\d{2}" required> <!-- NYC zips -->
+            <label>Delivery Time:</label>
+            <select id="time">
+                <option>Morning (8-12 PM)</option>
+                <option>Afternoon (12-5 PM)</option>
+            </select>
+            <div id="payment-element"></div> <!-- Stripe placeholder -->
+            <button type="submit">Pay Now</button>
+        </form>
+        <p>Secure payment via Stripe. Refunds within 24 hours if undelivered.</p>
+    </section>
+
+    <section id="about">
+        <h2>About Us</h2>
+        <p>We partner with local NYC farms for fresh, sustainable milk. All products are pasteurized and tested for safety. Eco-friendly delivery with reusable containers.</p>
+        <h3>FAQ</h3>
+        <ul>
+            <li><strong>Is it fresh?</strong> Pasteurized daily, delivered within 24 hours.</li>
+            <li><strong>Allergies?</strong> Check labels; lactose-free options available.</li>
+            <li><strong>Delivery?</strong> Same-day in NYC; track via email.</li>
+        </ul>
+    </section>
+
+    <section id="contact">
+        <h2>Contact</h2>
+        <p>Email: info@freshmilknyc.com | Phone: (123) 456-7890 | Live Chat: Available 9 AM - 5 PM</p>
+        <form id="contact-form">
+            <input type="email" placeholder="Your Email" required>
+            <textarea placeholder="Message (e.g., order inquiry)" required></textarea>
+            <button type="submit">Send</button>
+        </form>
+    </section>
+
+    <footer>
+        <p>&copy; 2023 FreshMilkNYC. All rights reserved. <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a> | <a href="#">Refund Policy</a></p>
+        <p>Food Safety: FDA-compliant. Nutritional info available on product pages.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
